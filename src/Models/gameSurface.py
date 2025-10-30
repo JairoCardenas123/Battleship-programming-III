@@ -398,6 +398,45 @@ class GameSurface:
                                      (self.btncoords.x - 530 + 150, y_position), # Ajustar fin de la línea
                                      3)
             
+                    # Dibujar coordenadas para la cuadrícula de ataque
+        self.draw_coordinates(self.offset_x2, self.offset_y2)
+
+        # 💬 --- CIFRADO DE LOS TABLEROS (usando listas puras de Python) ---
+        # Obtener las matrices de los tableros del jugador y del oponente
+        player_matrix = [[self.player.board.grid[r][c] for c in range(self.gridSz)] for r in range(self.gridSz)]
+        opponent_matrix = [[self.opponent.board.grid[r][c] for c in range(self.gridSz)] for r in range(self.gridSz)]
+
+        # Ejemplo de "cifrado" sencillo basado en números (sin librerías)
+        # Mapa de valores para cifrar las celdas del tablero
+        encode = {
+            'w': 0,   # Agua
+            's': 1,   # Barco
+            'x': 2,   # Impacto
+            'o': 3    # Fallo
+        }
+
+        # Cifrar los tableros reemplazando los símbolos por números
+        player_cipher = [[encode.get(cell, 9) for cell in row] for row in player_matrix]
+        opponent_cipher = [[encode.get(cell, 9) for cell in row] for row in opponent_matrix]
+
+        # Mostrar texto “Matriz Cifrada” y las primeras filas de cada tablero
+        font_cipher = pygame.font.Font(None, 22)
+        title_cipher_p1 = font_cipher.render("Matriz cifrada - Jugador 1", True, (255, 255, 255))
+        title_cipher_p2 = font_cipher.render("Matriz cifrada - Jugador 2", True, (255, 255, 255))
+        self.surface.blit(title_cipher_p1, (80, 640))
+        self.surface.blit(title_cipher_p2, (460, 640))
+
+        # Mostrar algunas filas de las matrices cifradas en pantalla
+        for i, row in enumerate(player_cipher[:5]):  # Solo las primeras 5 filas
+            text_surface = font_cipher.render(str(row), True, (255, 255, 255))
+            self.surface.blit(text_surface, (60, 665 + i * 20))
+
+        for i, row in enumerate(opponent_cipher[:5]):
+            text_surface = font_cipher.render(str(row), True, (255, 255, 255))
+            self.surface.blit(text_surface, (440, 665 + i * 20))
+        # 💬 --- FIN DEL CIFRADO ---
+
+        
             # Display turn status
             if self.action_taken:
                 if self.shot_made:
